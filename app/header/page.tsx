@@ -34,7 +34,13 @@ export default function Header() {
             <div className="md:hidden" />
 
             <div className="flex items-center gap-4 justify-self-end">
-                <Link href="/cart" aria-label="View cart" className="hover:text-black">
+                <Link href="/account" aria-label="Account" className="text-black">
+                    <svg viewBox="0 0 24 24" fill="none" width="30" height="30" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 12C14.2091 12 16 10.2091 16 8C16 5.79086 14.2091 4 12 4C9.79086 4 8 5.79086 8 8C8 10.2091 9.79086 12 12 12Z" stroke="currentColor" strokeWidth="1.5" />
+                    <path d="M4.5 20C5.3 16.8 8.1 15 12 15C15.9 15 18.7 16.8 19.5 20" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                    </svg>
+                </Link>
+                <Link href="/cart" aria-label="View cart">
                     <svg viewBox="0 0 24 24" height="30px" width="30px" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                         <path d="M3.55514 14.2572C2.83668 10.9043 2.47745 9.22793 3.378 8.11397C4.27855 7 5.99302 7 9.42196 7H14.5781C18.0071 7 19.7215 7 20.6221 8.11397C21.5226 9.22793 21.1634 10.9043 20.4449 14.2572L20.0164 16.2572C19.5294 18.5297 19.2859 19.666 18.4608 20.333C17.6357 21 16.4737 21 14.1495 21H9.85053C7.52639 21 6.36432 21 5.53925 20.333C4.71418 19.666 4.47069 18.5297 3.98372 16.2572L3.55514 14.2572Z" stroke="#000000" strokeWidth="1.5"></path>
                         <path opacity="0.5" d="M8 12H16" stroke="#000000" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"></path>

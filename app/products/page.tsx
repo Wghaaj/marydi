@@ -31,14 +31,14 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
 
   return (
     <main className="text-[#2d2724]">
-      <div className="max-w-[1120px] mx-auto px-5 sm:px-8 lg:px-10 py-12 md:py-20">
+      <div className="max-w-[1120px] px-5! sm:px-8 ">
 
         {/* Heading */}
-        <section className="border-b border-black/10 pb-8 md:pb-10">
+        <section className="pb-8! md:pb-10">
           <div className="grid grid-cols-1 md:grid-cols-[1fr_300px] gap-8 md:gap-16 items-end">
             <div>
-              <p className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#8f506c] mb-4">— &nbsp; The Collection</p>
-              <h1 className="font-serif text-4xl sm:text-5xl md:text-[54px] leading-[0.98] max-w-[520px]">Candle bouquets for every occasion</h1>
+              <p className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#8f506c] mb-4!">— &nbsp; The Collection</p>
+              <h1 className="font-serif text-4xl sm:text-5xl md:text-[54px] leading-[0.98]">Candle bouquets for every occasion</h1>
             </div>
 
             <p className="text-sm leading-6 text-black/55 md:pb-1">
@@ -56,7 +56,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <nav className="flex justify-center items-center gap-2 mt-14">
+          <nav className="flex justify-center items-center gap-2 mt-14! max-w-[fit-content] mx-auto">
             {currentPage > 1 && (
               <Link href={`/products?page=${currentPage - 1}`} className="w-10 h-10 rounded-full border border-black/15 flex items-center justify-center hover:border-[#8f506c]">←</Link>
             )}
@@ -82,14 +82,14 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
         )}
 
         {/* Custom order */}
-        <section className="mt-16 md:mt-24 bg-[#683c51] text-white rounded-[22px] px-7 py-10 md:px-12 md:py-12">
+        <section className="mt-16! md:mt-24 bg-[#683c51] text-white rounded-[22px] px-7 py-10 md:px-12 md:py-12">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-8">
             <div className="max-w-[420px]">
               <h2 className="font-serif text-3xl md:text-4xl leading-tight">Don't see quite what you're picturing?</h2>
-              <p className="text-sm text-white/70 leading-6 mt-4">Tell us your colours, occasion, and budget — we'll design a one-off bouquet just for you.</p>
+              <p className="text-sm text-white/70 leading-6 mt-4!">Tell us your colours, occasion, and budget — we'll design a one-off bouquet just for you.</p>
             </div>
 
-            <Link href="/form" className="inline-flex justify-center items-center self-start md:self-auto bg-[#f8f3eb] text-[#683c51] rounded-full px-7 h-[46px] text-xs font-bold tracking-[0.08em] uppercase whitespace-nowrap hover:opacity-90">
+            <Link href="/contact" className="inline-flex justify-center items-center self-start md:self-auto bg-[#f8f3eb] text-[#683c51] rounded-full px-7 h-[46px] text-xs font-bold tracking-[0.08em] uppercase whitespace-nowrap hover:opacity-90">
               Start a custom order
             </Link>
           </div>

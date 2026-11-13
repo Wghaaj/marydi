@@ -13,23 +13,87 @@ model colour {
   orderitemcolour orderitemcolour[]
 }
 
-model customer {
+model Customer {
   id            Int             @id @default(autoincrement())
-  firstname     String          @db.VarChar(50)
-  lastname      String          @db.VarChar(70)
-  passwordhash  String          @db.VarChar(255)
+  name          String
+  email         String          @unique
+  emailVerified Boolean         @default(false)
+  image         String?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  firstName     String          @map("firstname") @db.VarChar(50)
+  lastName      String          @map("lastname") @db.VarChar(70)
   phone         String?         @db.VarChar(30)
+  sessions      Session[]
+  accounts      Account[]
   customerorder customerorder[]
+  addresses CustomerAddress[]
+
+  @@map("customer")
+}
+
+model Session {
+  id        Int      @id @default(autoincrement())
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    Int
+  customer  Customer @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    Int       @id @default(autoincrement())
+  accountId             String
+  providerId            String
+  userId                Int
+  customer              Customer  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         Int      @id @default(autoincrement())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
 }
 
 model customerorder {
-  id              Int         @id @default(autoincrement())
-  customerid      Int
-  total           Decimal     @db.Decimal(10, 2)
-  status          String      @db.VarChar(50)
-  deliveryaddress String?
-  customer        customer    @relation(fields: [customerid], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  orderitem       orderitem[]
+  id                      Int         @id @default(autoincrement())
+  customerid              Int?
+  total                   Decimal     @db.Decimal(10, 2)
+  status                  String      @default("PENDING") @db.VarChar(50)
+  paymentstatus           String      @default("PENDING") @db.VarChar(50)
+  deliveryaddress         String?
+  deliveryphone           String?     @db.VarChar(30)
+  stripecheckoutsessionid String?     @unique
+  stripepaymentintentid   String?
+  createdat               DateTime    @default(now())
+  updatedat               DateTime    @updatedAt
+  paidat                  DateTime?
+  customer                Customer?   @relation(fields: [customerid], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  orderitem               orderitem[]
 }
 
 model orderitem {
@@ -74,4 +138,23 @@ model scent {
   id        Int         @id @default(autoincrement())
   name      String      @unique @db.VarChar(50)
   orderitem orderitem[]
+}
+
+model CustomerAddress {
+  id           Int      @id @default(autoincrement())
+  customerId   Int
+  label        String?  @db.VarChar(50)
+  firstName    String   @db.VarChar(50)
+  lastName     String   @db.VarChar(70)
+  addressLine1 String   @db.VarChar(150)
+  addressLine2 String?  @db.VarChar(150)
+  city         String   @db.VarChar(100)
+  postcode     String   @db.VarChar(20)
+  country      String   @default("GB") @db.VarChar(2)
+  isDefault    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  customer     Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
 }

@@ -41,7 +41,7 @@ export default function RootLayout({
       >
         <CartProvider>
           <Header />
-          <main>{children}</main>
+          <main className="m-0!">{children}</main>
           <Footer />
         </CartProvider>
       </body>
