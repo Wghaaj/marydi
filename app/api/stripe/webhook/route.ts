@@ -3,50 +3,89 @@ import prisma from "@/app/lib/prisma";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
+function getOrderId(session: Stripe.Checkout.Session) {
+  const value = session.metadata?.orderId || session.client_reference_id;
+  const orderId = Number(value);
+
+  return Number.isInteger(orderId) ? orderId : null;
+}
+
+function getPaymentIntentId(session: Stripe.Checkout.Session) {
+  if (typeof session.payment_intent === "string") return session.payment_intent;
+  return session.payment_intent?.id || null;
+}
+
+async function markOrderPaid(session: Stripe.Checkout.Session) {
+  const orderId = getOrderId(session);
+
+  if (!orderId) {
+    console.error("Stripe session is missing a valid order ID:", session.id);
+    return;
+  }
+
+  await prisma.customerorder.updateMany({
+    where: { id: orderId },
+    data: {
+      status: "CONFIRMED",
+      paymentstatus: "PAID",
+      paidat: new Date(),
+      stripepaymentintentid: getPaymentIntentId(session),
+    },
+  });
+
+  console.log(`Order ${orderId} marked as PAID`);
+}
+
 export async function POST(request: Request) {
   const signature = request.headers.get("stripe-signature");
 
   if (!signature || !process.env.STRIPE_WEBHOOK_SECRET) {
-    return Response.json({ error: "Missing Stripe webhook configuration." }, { status: 400 });
+    return Response.json({ error: "Missing webhook configuration." }, { status: 400 });
   }
+
+  let event: Stripe.Event;
 
   try {
     const rawBody = await request.text();
-    const event = stripe.webhooks.constructEvent(rawBody, signature, process.env.STRIPE_WEBHOOK_SECRET);
+    event = stripe.webhooks.constructEvent(rawBody, signature, process.env.STRIPE_WEBHOOK_SECRET);
+  } catch (error) {
+    console.error("Stripe webhook verification failed:", error);
+    return Response.json({ error: "Invalid webhook." }, { status: 400 });
+  }
 
-    if (event.type === "checkout.session.completed") {
-      const session = event.data.object as Stripe.Checkout.Session;
+  try {
+    const session = event.data.object as Stripe.Checkout.Session;
+    const orderId = getOrderId(session);
 
-      if (session.payment_status === "paid") {
-        const orderId = Number(session.metadata?.orderId);
+    if (event.type === "checkout.session.completed" && session.payment_status === "paid") {
+      await markOrderPaid(session);
+    }
 
-        if (!orderId) return Response.json({ error: "Missing order ID." }, { status: 400 });
+    if (event.type === "checkout.session.async_payment_succeeded") {
+      await markOrderPaid(session);
+    }
 
-        const paymentIntentId = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id;
-        const address = session.collected_information?.shipping_details?.address;        
-        const deliveryAddress = address ? [address.line1, address.line2, address.city, address.state, address.postal_code, address.country].filter(Boolean).join(", ") : null;
-        const deliveryPhone = session.customer_details?.phone || null;
+    if (event.type === "checkout.session.expired" && orderId) {
+      await prisma.customerorder.updateMany({
+        where: { id: orderId, paymentstatus: "PENDING" },
+        data: { status: "CANCELLED", paymentstatus: "CANCELLED" },
+      });
 
+      console.log(`Order ${orderId} cancelled because Stripe session expired`);
+    }
 
-        await prisma.customerorder.update({
-          where: { id: orderId },
-          data: {
-            status: "CONFIRMED",
-            paymentstatus: "PAID",
-            paidat: new Date(),
-            stripepaymentintentid: paymentIntentId || null,
-            deliveryaddress: deliveryAddress,
-            deliveryphone: deliveryPhone,
-          },
-        });
+    if (event.type === "checkout.session.async_payment_failed" && orderId) {
+      await prisma.customerorder.updateMany({
+        where: { id: orderId, paymentstatus: "PENDING" },
+        data: { status: "CANCELLED", paymentstatus: "FAILED" },
+      });
 
-        console.log(`Order ${orderId} marked as PAID`);
-      }
+      console.log(`Order ${orderId} payment failed`);
     }
 
     return Response.json({ received: true });
   } catch (error) {
-    console.error("Stripe webhook error:", error);
-    return Response.json({ error: "Invalid webhook." }, { status: 400 });
+    console.error("Stripe webhook processing error:", error);
+    return Response.json({ error: "Webhook processing failed." }, { status: 500 });
   }
 }

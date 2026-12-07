@@ -1,9 +1,26 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
-export default function ProductCard({ product }) {
+type Product = {
+  id: number;
+  name: string;
+  description: string;
+  price: number;
+  image1: string;
+  image2: string | null;
+  image3: string | null;
+  image4: string | null;
+  waxtype: string | null;
+  width: string | null;
+  height: string | null;
+  weightgrams: number | null;
+  isactive: boolean;
+};
+
+export default function ProductCard({ product }: { product: Product }) {
   const [image, setImage] = useState(product.image1);
 
   return (

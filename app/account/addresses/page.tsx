@@ -133,11 +133,11 @@ export default function AddressesPage() {
   return (
     
 
-    <div className="w-full">
-      <Link href="/account" className="text-sm ml-12! text-black/50 hover:text-[#683c51]">← BACK TO ACCOUNT</Link>
+    <div className="mx-12!">
+      <Link href="/account" className="text-sm text-black/50 hover:text-[#683c51]">← BACK TO ACCOUNT</Link>
 
       <div className="mt-8!">
-        <div className="m-0! ml-12!">
+        <div className="m-0!">
           <p className="text-xs tracking-[0.2em] font-semibold text-[#914c68]">MY ACCOUNT</p>
           <h1 className="font-serif text-5xl mt-3!">Addresses</h1>
           <p className="text-sm text-black/50 mt-3!">Manage your saved delivery addresses.</p>
@@ -151,8 +151,7 @@ export default function AddressesPage() {
       </div>
 
       {showForm && (
-        <form onSubmit={handleSubmit} className="mt-10! max-w-[700px] rounded-[24px] border border-black/10 p-6">
-          <div className="flex justify-between items-center">
+            <form onSubmit={handleSubmit} className="mt-10! w-[min(700px,100%)] box-border rounded-[24px] border border-black/10 p-4 sm:p-6">          <div className="flex justify-between items-center">
             <h2 className="font-serif text-2xl m-0!">{editingId ? "Edit Address" : "New Address"}</h2>
             <button type="button" onClick={() => setShowForm(false)} className="text-sm text-black/50 hover:text-black m-0!">CANCEL</button>
           </div>
@@ -170,7 +169,7 @@ export default function AddressesPage() {
                 className="w-full h-[52px] mt-2! rounded-[16px] border border-black/15 px-4 outline-none focus:border-[#914c68]" />
             </div>
 
-            <div>
+            <div className="m-0!">
               <label className="text-sm font-medium">Last name</label>
               <input required value={form.lastName} onChange={e => setForm({ ...form, lastName: e.target.value })}
                 className="w-full h-[52px] mt-2! rounded-[16px] border border-black/15 px-4 outline-none focus:border-[#914c68]" />
@@ -194,7 +193,7 @@ export default function AddressesPage() {
                 className="w-full h-[52px] mt-2! rounded-[16px] border border-black/15 px-4 outline-none focus:border-[#914c68]" />
             </div>
 
-            <div>
+            <div className="m-0!">
               <label className="text-sm font-medium">Postcode</label>
               <input required value={form.postcode} onChange={e => setForm({ ...form, postcode: e.target.value.toUpperCase() })}
                 className="w-full h-[52px] mt-2! rounded-[16px] border border-black/15 px-4 outline-none focus:border-[#914c68]" />

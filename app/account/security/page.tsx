@@ -49,7 +49,7 @@ export default function SecurityPage() {
   }
 
   return (
-    <div className="ml-12!">
+    <div className="mx-12!">
       <Link href="/account" className="text-sm text-black/50 hover:text-[#683c51]">← BACK TO ACCOUNT</Link>
 
       <div className="mt-8!">
@@ -58,7 +58,7 @@ export default function SecurityPage() {
         <p className="text-sm text-black/50 mt-3!">Change your account password.</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="mt-10! max-w-[600px] rounded-[24px] border border-black/10 p-6">
+      <form onSubmit={handleSubmit} className="mt-10! max-w-[600px] rounded-[24px] border border-black/10 p-6 ">
         <div>
           <label className="text-sm font-medium">Current password</label>
           <input required type="password" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} autoComplete="current-password"

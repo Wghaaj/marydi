@@ -26,7 +26,13 @@ export default function LoginPage() {
       return;
     }
 
-    window.location.href = "/account";
+    const { data: session } = await authClient.getSession();
+
+    if (session?.user?.role === "admin") {
+      window.location.href = "/admin";
+    } else {
+      window.location.href = "/account";
+    }
   }
 
   return (

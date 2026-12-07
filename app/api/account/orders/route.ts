@@ -7,7 +7,10 @@ export async function GET(request: Request) {
   if (!session?.user) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
   const orders = await prisma.customerorder.findMany({
-    where: { customerid: Number(session.user.id) },
+    where: {
+    customerid: Number(session.user.id),
+    paymentstatus: "PAID",
+  },
     orderBy: { id: "desc" },
     include: {
       orderitem: {

@@ -13,7 +13,11 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
   if (!Number.isInteger(orderId)) notFound();
 
   const order = await prisma.customerorder.findFirst({
-    where: { id: orderId, customerid: Number(session.user.id) },
+    where: { 
+      id: orderId,
+      customerid: Number(session.user.id),
+      paymentstatus: "PAID",
+    },
     include: {
       orderitem: {
         include: {

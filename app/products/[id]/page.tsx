@@ -9,12 +9,14 @@ type PageProps = {
 
 export default async function DetailedProduct({ params }: PageProps) {
   const { id } = await params;
+  const productId = Number(id);
 
   const [product, colourOptions, scentOptions, relatedProducts] =
     await Promise.all([
-      prisma.product.findUnique({
+      prisma.product.findFirst({
         where: {
-          id: Number(id),
+          id: productId,
+          isactive: true,
         },
       }),
 
@@ -33,8 +35,9 @@ export default async function DetailedProduct({ params }: PageProps) {
       prisma.product.findMany({
         where: {
           id: {
-            not: Number(id),
+            not: productId,
           },
+          isactive: true,
         },
         orderBy: {
           id: "asc",

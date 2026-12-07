@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import prisma from "@/app/lib/prisma";
+import { admin } from "better-auth/plugins";
 
 function sendAuthEmail(email: string, name: string, subject: string, message: string, actionUrl: string) {
   const serviceId = process.env.EMAILJS_SERVICE_ID;
@@ -42,7 +43,6 @@ export const auth = betterAuth({
     requireEmailVerification: true,
     revokeSessionsOnPasswordReset: true,
 
-
     sendResetPassword: async ({ user, url }) => {
       sendAuthEmail(
         user.email,
@@ -79,6 +79,10 @@ export const auth = betterAuth({
       phone: { type: "string", required: false },
     },
   },
+
+  plugins: [
+    admin(),
+  ],
 
   advanced: {
     database: {

@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
+import { authClient } from "../lib/auth-client";
 
 const navLinks = [
     { href: "/", label: "HOME" },
@@ -10,8 +11,14 @@ const navLinks = [
     { href: "/about", label: "ABOUT" },
 ]
 
+
 export default function Header() {
     const [menuOpen, setMenuOpen] = useState(false)
+
+    const { data: session } = authClient.useSession();
+
+    const accountHref =
+    session?.user?.role === "admin" ? "/admin" : "/account";
 
     return (
             <header className="relative mb-[30px]! bg-[#f0efec] md:mb-[60px]! z-50 px-2 py-4 md:p-4 border-b border-black/10 w-full grid grid-cols-[auto_1fr_auto] items-center">           
@@ -34,7 +41,7 @@ export default function Header() {
             <div className="md:hidden" />
 
             <div className="flex items-center gap-4 justify-self-end">
-                <Link href="/account" aria-label="Account" className="text-black">
+                <Link href={accountHref} aria-label="Account" className="text-black">
                     <svg viewBox="0 0 24 24" fill="none" width="30" height="30" xmlns="http://www.w3.org/2000/svg">
                     <path d="M12 12C14.2091 12 16 10.2091 16 8C16 5.79086 14.2091 4 12 4C9.79086 4 8 5.79086 8 8C8 10.2091 9.79086 12 12 12Z" stroke="currentColor" strokeWidth="1.5" />
                     <path d="M4.5 20C5.3 16.8 8.1 15 12 15C15.9 15 18.7 16.8 19.5 20" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
