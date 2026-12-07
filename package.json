@@ -9,7 +9,8 @@
     "export": "next build --turbopack",
     "next": "15.5.5",
     "react": "19.1.0",
-    "react-dom": "19.1.0"
+    "react-dom": "19.1.0",
+    "postinstall": "prisma generate"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
