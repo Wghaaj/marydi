@@ -38,16 +38,15 @@ export default function SignUpPage() {
   }
 
   return (
-    <main className="text-[#302823] ">
-      <div className="max-w-[520px] mx-auto">
+      <div className="max-w-[520px] mx-12!">
         <p className="text-xs tracking-[0.2em] font-semibold text-[#914c68]">CREATE ACCOUNT</p>
         <h1 className="font-serif text-5xl mt-3!">Join MaRyDi</h1>
         <p className="text-sm text-black/50 mt-4!">Save your details and keep track of your orders.</p>
 
         <form onSubmit={handleSubmit} className="mt-8! space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <input required value={firstName} onChange={e => setFirstName(e.target.value)} placeholder="First name" className="h-[52px] m-0! mb-4! rounded-[16px] border border-black/15 bg-transparent px-4! outline-none focus:border-[#914c68]" />
-            <input required value={lastName} onChange={e => setLastName(e.target.value)} placeholder="Last name" className="h-[52px] mb-4! rounded-[16px] border border-black/15 bg-transparent px-4! outline-none focus:border-[#914c68]" />
+            <input required value={firstName} onChange={e => setFirstName(e.target.value)} placeholder="First name" className="h-[52px] m-0! rounded-[16px] border border-black/15 bg-transparent px-4! outline-none focus:border-[#914c68]" />
+            <input required value={lastName} onChange={e => setLastName(e.target.value)} placeholder="Last name" className="h-[52px] mb-4! m-0! rounded-[16px] border border-black/15 bg-transparent px-4! outline-none focus:border-[#914c68]" />
           </div>
 
           <input required type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Email" className="w-full mb-4! h-[52px] rounded-[16px] border border-black/15 bg-transparent px-4! outline-none focus:border-[#914c68]" />
@@ -66,6 +65,5 @@ export default function SignUpPage() {
 
         <p className="text-sm text-center text-black/50 mt-6!">Already have an account? <Link href="/login" className="text-[#683c51]">Log in</Link></p>
       </div>
-    </main>
   );
 }

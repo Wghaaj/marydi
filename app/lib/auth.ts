@@ -37,6 +37,11 @@ function sendAuthEmail(email: string, name: string, subject: string, message: st
 export const auth = betterAuth({
   database: prismaAdapter(prisma, { provider: "postgresql" }),
 
+  trustedOrigins: [
+    "https://marydicandles.co.uk",
+    "https://marydi.vercel.app",
+  ],
+
   emailAndPassword: {
     enabled: true,
     autoSignIn: false,
