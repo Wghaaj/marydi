@@ -1,3 +1,4 @@
+import { confirmPayment } from "@/app/lib/confirm-payment";
 import Stripe from "stripe";
 import prisma from "@/app/lib/prisma";
 
@@ -8,32 +9,6 @@ function getOrderId(session: Stripe.Checkout.Session) {
   const orderId = Number(value);
 
   return Number.isInteger(orderId) ? orderId : null;
-}
-
-function getPaymentIntentId(session: Stripe.Checkout.Session) {
-  if (typeof session.payment_intent === "string") return session.payment_intent;
-  return session.payment_intent?.id || null;
-}
-
-async function markOrderPaid(session: Stripe.Checkout.Session) {
-  const orderId = getOrderId(session);
-
-  if (!orderId) {
-    console.error("Stripe session is missing a valid order ID:", session.id);
-    return;
-  }
-
-  await prisma.customerorder.updateMany({
-    where: { id: orderId },
-    data: {
-      status: "CONFIRMED",
-      paymentstatus: "PAID",
-      paidat: new Date(),
-      stripepaymentintentid: getPaymentIntentId(session),
-    },
-  });
-
-  console.log(`Order ${orderId} marked as PAID`);
 }
 
 export async function POST(request: Request) {
@@ -49,7 +24,7 @@ export async function POST(request: Request) {
     const rawBody = await request.text();
     event = stripe.webhooks.constructEvent(rawBody, signature, process.env.STRIPE_WEBHOOK_SECRET);
   } catch (error) {
-    console.error("Stripe webhook verification failed:", error);
+    console.error("Stripe webhook verification failed.");
     return Response.json({ error: "Invalid webhook." }, { status: 400 });
   }
 
@@ -58,16 +33,16 @@ export async function POST(request: Request) {
     const orderId = getOrderId(session);
 
     if (event.type === "checkout.session.completed" && session.payment_status === "paid") {
-      await markOrderPaid(session);
+      await confirmPayment(session);
     }
 
     if (event.type === "checkout.session.async_payment_succeeded") {
-      await markOrderPaid(session);
+      await confirmPayment(session);
     }
 
     if (event.type === "checkout.session.expired" && orderId) {
       await prisma.customerorder.updateMany({
-        where: { id: orderId, paymentstatus: "PENDING" },
+        where: { id: orderId, stripecheckoutsessionid: session.id, paymentstatus: "PENDING" },
         data: { status: "CANCELLED", paymentstatus: "CANCELLED" },
       });
 
@@ -76,7 +51,7 @@ export async function POST(request: Request) {
 
     if (event.type === "checkout.session.async_payment_failed" && orderId) {
       await prisma.customerorder.updateMany({
-        where: { id: orderId, paymentstatus: "PENDING" },
+        where: { id: orderId, stripecheckoutsessionid: session.id, paymentstatus: "PENDING" },
         data: { status: "CANCELLED", paymentstatus: "FAILED" },
       });
 

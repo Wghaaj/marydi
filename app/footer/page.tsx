@@ -5,7 +5,7 @@ import "../styles/css/footer.css";
 
 export default function Footer() {
     return (
-        <footer className="p-[30px] md:px-[60px] mt-[50px]! md:mt-[80px]!">
+        <footer className="w-full p-[30px] md:px-[60px] mt-[50px]! md:mt-[80px]!">
             <div>
                 <div className="flex gap-[30px] flex-col md:flex-row justify-between xs-container">
                     <div className="m-[0]!">

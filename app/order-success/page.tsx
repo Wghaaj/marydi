@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Stripe from "stripe";
-import prisma from "@/app/lib/prisma";
+import { confirmPayment } from "@/app/lib/confirm-payment";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
@@ -32,18 +32,7 @@ export default async function OrderSuccessPage({ searchParams }: { searchParams:
       );
     }
 
-    const orderId = Number(stripeSession.metadata?.orderId);
-
-    if (!Number.isInteger(orderId)) throw new Error("Missing order ID.");
-
-    const order = await prisma.customerorder.findFirst({
-      where: {
-        id: orderId,
-        stripecheckoutsessionid: stripeSession.id,
-      },
-    });
-
-    if (!order) throw new Error("Order not found.");
+    const order = await confirmPayment(stripeSession);
 
     return (
       <div className="max-w-[650px]">

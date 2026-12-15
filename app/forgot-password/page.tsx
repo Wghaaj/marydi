@@ -14,13 +14,18 @@ export default function ForgotPasswordPage() {
     setLoading(true);
     setMessage("");
 
-    await authClient.requestPasswordReset({
-      email,
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
-
-    setMessage("If an account exists for this email, a password reset link has been sent.");
-    setLoading(false);
+    try {
+      const { error } = await authClient.requestPasswordReset({
+        email: email.trim(),
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      if (error) throw new Error("Reset request failed");
+      setMessage("If an account exists for this email, check your inbox and spam folder for a reset link.");
+    } catch {
+      setMessage("We couldn't process your request. Please try again later.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -38,7 +43,7 @@ export default function ForgotPasswordPage() {
         <input required type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email"
           className="w-full h-[52px] mt-2! rounded-[16px] border border-black/15 px-4 outline-none focus:border-[#914c68]" />
 
-        {message && <p className="text-sm text-green-700 mt-4!">{message}</p>}
+        {message && <p role="status" className="text-sm text-[#683c51] mt-4!">{message}</p>}
 
         <button disabled={loading} className="w-full h-[52px] mt-6! rounded-full bg-[#683c51] text-sm font-semibold text-white disabled:opacity-50">
           {loading ? "SENDING..." : "SEND RESET LINK"}

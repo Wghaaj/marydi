@@ -1,4 +1,5 @@
-import nodemailer from "nodemailer";
+import { sendMail, singleAddress } from "@/app/lib/mail";
+
 
 export async function POST(request: Request) {
   try {
@@ -16,8 +17,7 @@ export async function POST(request: Request) {
       return Response.json({ error: "Please complete all fields." }, { status: 400 });
     }
 
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailPattern.test(email)) {
+    if (!singleAddress(email)) {
       return Response.json({ error: "Please enter a valid email address." }, { status: 400 });
     }
 
@@ -30,27 +30,12 @@ export async function POST(request: Request) {
       return Response.json({ error: "One or more fields are too long." }, { status: 400 });
     }
 
-    const contactEmail = process.env.CONTACT_EMAIL;
-    const appPassword = process.env.CONTACT_EMAIL_APP_PASSWORD;
-
-    if (!contactEmail || !appPassword) {
-      return Response.json({ error: "Email service is not configured." }, { status: 500 });
-    }
-
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: contactEmail,
-        pass: appPassword,
-      },
-    });
-
-    await transporter.sendMail({
-      from: `"MaRyDi Website" <${contactEmail}>`,
-      to: contactEmail,
+    await sendMail({
+      kind: "contact",
+      recipient: "shop",
       replyTo: email,
-      subject: `New contact message from ${name}`,
-      text: [
+      subject: "New contact message",
+      body: [
         "New Contact Form Message",
         "",
         `Name: ${name}`,
@@ -63,8 +48,7 @@ export async function POST(request: Request) {
     });
 
     return Response.json({ success: true });
-  } catch (error) {
-    console.error("Contact email error:", error);
+  } catch {
     return Response.json({ error: "Unable to send your message." }, { status: 500 });
   }
 }

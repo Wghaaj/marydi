@@ -1,3 +1,4 @@
+import { sendMail, singleAddress } from "@/app/lib/mail";
 import prisma from "@/app/lib/prisma";
 
 type RequestItem = {
@@ -20,6 +21,10 @@ export async function POST(request: Request) {
 
     if (!firstName || !lastName || !email || !phone) {
       return Response.json({ error: "Please complete all fields." }, { status: 400 });
+    }
+
+    if (!singleAddress(email)) {
+      return Response.json({ error: "Please enter a valid email address." }, { status: 400 });
     }
 
     if (!Array.isArray(items) || items.length === 0) {
@@ -67,51 +72,21 @@ export async function POST(request: Request) {
       ].join("\n");
     });
 
-    const serviceId = process.env.EMAILJS_SERVICE_ID;
-    const templateId = process.env.EMAILJS_TEMPLATE_ID;
-    const publicKey = process.env.EMAILJS_PUBLIC_KEY;
-
-    if (!serviceId || !templateId || !publicKey) {
-      return Response.json({ error: "EmailJS is not configured." }, { status: 500 });
-    }
-
-    console.log({
-    first_name: firstName,
-    surname: lastName,
-    tel: phone,
-    email,
-    order_summary: orderLines.join("\n\n--------------------\n\n"),
+    await sendMail({
+      kind: "request",
+      recipient: "shop",
+      replyTo: email,
+      subject: "New order request — awaiting payment",
+      body: [
+        `${firstName} ${lastName}\n${phone}\n${email}`,
+        ...orderLines,
+        `Subtotal: £${subtotal.toFixed(2)}`,
+        "Please confirm availability and send payment details to the customer.",
+      ].join("\n\n"),
     });
-
-    const emailResponse = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        service_id: serviceId,
-        template_id: templateId,
-        user_id: publicKey,
-        accessToken: process.env.EMAILJS_PRIVATE_KEY || undefined,
-        template_params: {
-            first_name: firstName,
-            surname: lastName,
-            tel: phone,
-            email,
-            order_summary: orderLines.join("\n\n--------------------\n\n"),
-            total: `£${subtotal.toFixed(2)}`,
-        },
-      }),
-    });
-
-    if (!emailResponse.ok) {
-      console.error(await emailResponse.text());
-      return Response.json({ error: "Unable to send order request." }, { status: 500 });
-    }
 
     return Response.json({ success: true });
-  } catch (error) {
-    console.error(error);
+  } catch {
     return Response.json({ error: "Unable to send order request." }, { status: 500 });
   }
 }

@@ -37,11 +37,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`min-h-screen flex flex-col antialiased`}
+        className={`min-h-screen min-h-dvh flex flex-col antialiased`}
       >
         <CartProvider>
           <Header />
-          <main className="m-0!">{children}</main>
+          <main className="grow m-0!">{children}</main>
           <Footer />
         </CartProvider>
       </body>
