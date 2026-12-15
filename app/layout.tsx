@@ -8,9 +8,9 @@ import "intl-tel-input/styles";
 
 export const metadata = {
   title: 'MaRyDi Candles - Handmade Candle-Bouquets',
-  description: 'MaryDi Candles creates stunning handmade natural wax candle bouquets...',
+  description: 'MaRyDi Candles creates stunning handmade natural wax candle bouquets...',
   keywords: [
-    'MaryDi Candles',
+    'MaRyDi Candles',
     'handmade candles',
     'natural wax candles',
     'candle bouquets',
