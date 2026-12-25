@@ -1,6 +1,8 @@
 "use client";
 
+import ProductPhoto from "@/app/ui/product-photo";
 import { FormEvent, useEffect, useState } from "react";
+import { rememberCheckout } from "@/app/context/cart-storage";
 import { useCart } from "@/app/context/cartContext";
 import { authClient } from "@/app/lib/auth-client";
 
@@ -139,6 +141,7 @@ export default function CheckoutPage() {
       throw new Error("Stripe checkout URL was not returned.");
     }
 
+    rememberCheckout(data.orderId, cart);
     window.location.href = data.url;
   } catch (error) {
     setQuoteError(error instanceof Error ? error.message : "Unable to start payment.");
@@ -170,7 +173,7 @@ export default function CheckoutPage() {
             <div className="flex flex-col gap-4 mt-5! m-0!">
               {cart.map((item, index) => (
                 <div key={`${item.id}-${index}`} className="flex m-0! gap-4 rounded-[20px] border border-black/10 p-4">
-                  <img src={item.image} alt={item.name} className="w-20 h-20 rounded-[14px] object-cover m-0!" />
+                  <ProductPhoto sizes="80px" src={item.image} alt={item.name} className="w-20 h-20 rounded-[14px] object-cover m-0!" />
 
                   <div className="m-0!">
                     <p className="font-medium">{item.name}</p>

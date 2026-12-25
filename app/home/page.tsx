@@ -55,7 +55,6 @@ export default function HomePage() {
                         <p>At MaRyDi Candles, we create handmade candle bouquets inspired by flowers, nature, and the beauty of thoughtful details. Each piece is carefully crafted in East Kilbride, Scotland, using natural waxes and fragrances to create something that feels just as special as it looks.
                         <br /> <br />From meaningful gifts to wedding arrangements and little touches for your own home, our bouquets are made to be enjoyed, remembered, and eventually lit.</p>
                     </div>
-                    <a href="/about" className="text-strange-pink hover:underline">&#9758; READ OUR FULL STORY </a>
 
                 </div>
             </div>

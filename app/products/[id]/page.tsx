@@ -11,6 +11,8 @@ export default async function DetailedProduct({ params }: PageProps) {
   const { id } = await params;
   const productId = Number(id);
 
+  if (!Number.isSafeInteger(productId) || productId < 1 || productId > 2147483647) return <p>Product not found</p>;
+
   const [product, colourOptions, scentOptions, relatedProducts] =
     await Promise.all([
       prisma.product.findFirst({
@@ -42,6 +44,7 @@ export default async function DetailedProduct({ params }: PageProps) {
         orderBy: {
           id: "asc",
         },
+        select: { id: true, name: true, price: true, image1: true },
         take: 4,
       }),
     ]);

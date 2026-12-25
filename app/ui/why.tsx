@@ -50,7 +50,7 @@ export default function WhyUs() {
     ];
 
     return (
-    <section className="w-full px-[15px] md:px-[25px] lg:px-[30px] max-w-[70vw]!">
+    <section className="w-full px-[15px] md:px-[25px] lg:px-[30px]">
         <div className="w-full bg-strange-pink text-white rounded-[18px] md:rounded-[22px] px-[25px] py-[35px] md:px-[40px] md:py-[45px] lg:px-[60px] lg:py-[50px]">
             <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-[20px] md:gap-[25px] pb-[30px] md:pb-[35px] border-b border-beige/15">
                 <h2 className="text-[28px] md:text-[34px] lg:text-[38px] leading-[1.1] font-semibold max-w-[450px]">

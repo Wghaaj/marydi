@@ -2,12 +2,28 @@ import { after } from "next/server";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import prisma from "@/app/lib/prisma";
-import { admin } from "better-auth/plugins";
+import { admin, twoFactor } from "better-auth/plugins";
 
 import { sendMail } from "./mail";
 
+// The shop only uses the role field. Account administration APIs are unused.
+const roles = admin();
+
 export const auth = betterAuth({
+  disabledPaths: Object.values(roles.endpoints).map(endpoint => endpoint.path),
   database: prismaAdapter(prisma, { provider: "postgresql" }),
+
+  rateLimit: {
+    enabled: process.env.NODE_ENV === "production",
+    window: 60,
+    max: 100,
+    customRules: {
+      "/sign-in/email": { window: 60, max: 8 },
+      "/sign-up/email": { window: 60, max: 5 },
+      "/request-password-reset": { window: 60, max: 3 },
+      "/send-verification-email": { window: 60, max: 3 },
+    },
+  },
 
   trustedOrigins: [
     "https://marydicandles.co.uk",
@@ -16,6 +32,7 @@ export const auth = betterAuth({
 
   emailAndPassword: {
     enabled: true,
+    minPasswordLength: 12,
     autoSignIn: false,
     requireEmailVerification: true,
     revokeSessionsOnPasswordReset: true,
@@ -62,7 +79,8 @@ export const auth = betterAuth({
   },
 
   plugins: [
-    admin(),
+    roles,
+    twoFactor({ issuer: "MaRyDi Candles" }),
   ],
 
   advanced: {

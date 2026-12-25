@@ -38,7 +38,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       }
 
       return tx.customerAddress.update({
-        where: { id: addressId },
+        where: { id: addressId, customerId },
         data: {
           label: String(body.label || "").trim() || null,
           firstName,
@@ -55,7 +55,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
     return Response.json(address);
   } catch (error) {
-    console.error(error);
+    console.error("Address operation failed.");
     return Response.json({ error: "Unable to update address." }, { status: 500 });
   }
 }
@@ -75,7 +75,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
 
     if (!address) return Response.json({ error: "Address not found." }, { status: 404 });
 
-    await prisma.customerAddress.delete({ where: { id: addressId } });
+    await prisma.customerAddress.delete({ where: { id: addressId, customerId } });
 
     if (address.isDefault) {
       const nextAddress = await prisma.customerAddress.findFirst({
@@ -85,7 +85,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
 
       if (nextAddress) {
         await prisma.customerAddress.update({
-          where: { id: nextAddress.id },
+          where: { id: nextAddress.id, customerId },
           data: { isDefault: true },
         });
       }
@@ -93,7 +93,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
 
     return Response.json({ success: true });
   } catch (error) {
-    console.error(error);
+    console.error("Address operation failed.");
     return Response.json({ error: "Unable to delete address." }, { status: 500 });
   }
 }

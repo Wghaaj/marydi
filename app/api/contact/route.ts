@@ -1,7 +1,10 @@
+import { guardForm } from "@/app/lib/request-guard";
 import { sendMail, singleAddress } from "@/app/lib/mail";
 
 
 export async function POST(request: Request) {
+  const blocked = guardForm(request, "contact");
+  if (blocked) return blocked;
   try {
     const body = await request.json();
 

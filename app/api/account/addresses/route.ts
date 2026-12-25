@@ -68,7 +68,7 @@ export async function POST(request: Request) {
 
     return Response.json(address);
   } catch (error) {
-    console.error(error);
+    console.error("Address operation failed.");
     return Response.json({ error: "Unable to save address." }, { status: 500 });
   }
 }

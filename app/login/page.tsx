@@ -15,7 +15,7 @@ export default function LoginPage() {
     setLoading(true);
     setError("");
 
-    const { error } = await authClient.signIn.email({
+    const { data, error } = await authClient.signIn.email({
       email,
       password,
     });
@@ -23,6 +23,11 @@ export default function LoginPage() {
     if (error) {
       setError("Incorrect email or password.");
       setLoading(false);
+      return;
+    }
+
+    if (data && "twoFactorRedirect" in data && data.twoFactorRedirect) {
+      window.location.replace("/login/verify");
       return;
     }
 

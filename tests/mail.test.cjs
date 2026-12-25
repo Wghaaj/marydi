@@ -31,7 +31,7 @@ function fixture() {
     "next/server": { after: fn => jobs.push(fn) },
     "better-auth": { betterAuth: options => options },
     "better-auth/adapters/prisma": { prismaAdapter: () => null },
-    "better-auth/plugins": { admin: () => null },
+    "better-auth/plugins": { admin: () => ({ endpoints: {} }), twoFactor: () => null },
     "@/app/lib/prisma": prisma,
     nodemailer: { createTransport: () => ({ sendMail: async mail => {
       if (mail.to.address === "fail@example.org") throw new Error("private SMTP response");
@@ -50,6 +50,7 @@ function fixture() {
     return out;
   }
   modules["./mail"] = modules["@/app/lib/mail"] = load("lib/mail");
+  modules["@/app/lib/request-guard"] = load("lib/request-guard");
   modules["./order-mail"] = load("lib/order-mail");
   return { messages, jobs, order, errors, load, shop, flush: () => Promise.all(jobs.splice(0).map(fn => fn())) };
 }
@@ -76,8 +77,8 @@ test("contact and unpaid requests go to the shop only", async () => {
     phone: "+441234567890", message: "Hello", items: [{ id: 1, quantity: 2 }] };
   for (const path of ["contact", "order-request"]) {
     const { POST } = f.load("api/" + path + "/route");
-    assert.equal((await POST({ json: async () => body })).status, 200);
-    assert.equal((await POST({ json: async () => ({ ...body, email: "a@x.io,b@x.io" }) })).status, 400);
+    assert.equal((await POST({ headers: new Headers({ "content-type": "application/json" }), json: async () => body })).status, 200);
+    assert.equal((await POST({ headers: new Headers({ "content-type": "application/json" }), json: async () => ({ ...body, email: "a@x.io,b@x.io" }) })).status, 400);
   }
   assert.equal(f.messages.length, 2);
   assert.ok(f.messages.every(m => m.to.address === f.shop && m.replyTo.address === body.email));

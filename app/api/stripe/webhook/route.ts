@@ -60,7 +60,7 @@ export async function POST(request: Request) {
 
     return Response.json({ received: true });
   } catch (error) {
-    console.error("Stripe webhook processing error:", error);
+    console.error("Stripe webhook processing error:");
     return Response.json({ error: "Webhook processing failed." }, { status: 500 });
   }
 }

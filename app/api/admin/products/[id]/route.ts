@@ -1,3 +1,4 @@
+import { canManageShop } from "@/app/lib/admin-access";
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 
@@ -58,7 +59,7 @@ async function deleteCloudinaryImage(imageUrl: string | null) {
 
     await cloudinary.uploader.destroy(publicId);
   } catch (error) {
-    console.error("Cloudinary delete error:", error);
+    console.error("Cloudinary delete error:");
   }
 }
 
@@ -67,7 +68,7 @@ async function checkAdmin() {
     headers: await headers(),
   });
 
-  return session?.user?.role === "admin";
+  return canManageShop(session?.user);
 }
 
 export async function PATCH(
@@ -190,14 +191,11 @@ export async function PATCH(
       id: product.id,
     });
   } catch (error) {
-    console.error("Update product error:", error);
+    console.error("Update product error:");
 
     return NextResponse.json(
       {
-        error:
-          error instanceof Error
-            ? error.message
-            : "Could not update product.",
+        error: "Could not update product.",
       },
       { status: 500 }
     );
@@ -245,7 +243,7 @@ export async function DELETE(
       success: true,
     });
   } catch (error) {
-    console.error("Archive product error:", error);
+    console.error("Archive product error:");
 
     return NextResponse.json(
       { error: "Could not archive product." },
@@ -295,7 +293,7 @@ export async function PUT(
       success: true,
     });
   } catch (error) {
-    console.error("Restore product error:", error);
+    console.error("Restore product error:");
 
     return NextResponse.json(
       { error: "Could not restore product." },

@@ -29,8 +29,8 @@ export default function ResetPasswordPage() {
       return;
     }
 
-    if (password.length < 8) {
-      setError("Password must be at least 8 characters.");
+    if (password.length < 12) {
+      setError("Password must be at least 12 characters.");
       return;
     }
 
@@ -53,7 +53,7 @@ export default function ResetPasswordPage() {
 
   if (success) {
     return (
-      <div className="w-full max-w-[500px] text-center">
+      <div className="w-full max-w-[500px] text-center mx-12!">
         <h1 className="font-serif text-4xl">Password Changed</h1>
         <p className="text-sm text-black/50 mt-3!">Your password has been reset successfully.</p>
         <Link href="/login" className="inline-block mt-6! rounded-full bg-[#683c51] px-8 py-4 text-sm font-semibold text-white">LOG IN</Link>
@@ -62,19 +62,19 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="w-full max-w-[500px]">
+    <div className="w-full max-w-[500px] mx-12!">
       <p className="text-xs tracking-[0.2em] font-semibold text-[#914c68]">ACCOUNT RECOVERY</p>
       <h1 className="font-serif text-5xl mt-3!">New Password</h1>
       <p className="text-sm text-black/50 mt-3!">Choose a new password for your account.</p>
 
       <form onSubmit={handleSubmit} className="mt-8!">
         <label className="text-sm font-medium">New password</label>
-        <input required type="password" minLength={8} value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password"
+        <input required type="password" minLength={12} value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password"
           className="w-full h-[52px] mt-2! rounded-[16px] border border-black/15 px-4 outline-none focus:border-[#914c68]" />
 
         <div className="mt-5!">
           <label className="text-sm font-medium">Confirm new password</label>
-          <input required type="password" minLength={8} value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} autoComplete="new-password"
+          <input required type="password" minLength={12} value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} autoComplete="new-password"
             className="w-full h-[52px] mt-2! rounded-[16px] border border-black/15 px-4 outline-none focus:border-[#914c68]" />
         </div>
 

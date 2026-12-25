@@ -1,3 +1,4 @@
+import { canManageShop } from "@/app/lib/admin-access";
 import Link from "next/link";
 import Image from "next/image";
 import { headers } from "next/headers";
@@ -15,6 +16,7 @@ export default async function AdminProductsPage() {
     redirect("/login");
   }
 
+  if (session.user.role === "admin" && !canManageShop(session.user)) redirect("/account/security");
   if (session.user.role !== "admin") {
     redirect("/account");
   }

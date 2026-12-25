@@ -1,3 +1,4 @@
+import { guardForm } from "@/app/lib/request-guard";
 import prisma from "@/app/lib/prisma";
 import { calculateEvriShipping } from "@/app/lib/shipping";
 
@@ -9,21 +10,23 @@ type Item = {
 const UK_POSTCODE = /^(GIR ?0AA|[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2})$/i;
 
 export async function POST(request: Request) {
+  const blocked = guardForm(request, "quote");
+  if (blocked) return blocked;
   try {
     const body = await request.json();
     const items: Item[] = body.items;
     const fulfilmentMethod = String(body.fulfilmentMethod || "").toUpperCase();
     const postcode = String(body.postcode || "").trim().toUpperCase();
 
-    if (!Array.isArray(items) || items.length === 0) {
-      return Response.json({ error: "Your cart is empty." }, { status: 400 });
+    if (!Array.isArray(items) || items.length === 0 || items.length > 99) {
+      return Response.json({ error: "Please include between 1 and 99 items." }, { status: 400 });
     }
 
     if (!["DELIVERY", "PICKUP"].includes(fulfilmentMethod)) {
       return Response.json({ error: "Invalid fulfilment method." }, { status: 400 });
     }
 
-    const invalidItem = items.some(item => !Number.isInteger(item.id) || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 99);
+    const invalidItem = items.some(item => !item || !Number.isInteger(item.id) || item.id < 1 || item.id > 2147483647 || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 99);
     if (invalidItem) return Response.json({ error: "Invalid cart." }, { status: 400 });
 
     if (fulfilmentMethod === "DELIVERY" && !UK_POSTCODE.test(postcode)) {
@@ -31,7 +34,7 @@ export async function POST(request: Request) {
     }
 
     const ids = [...new Set(items.map(item => item.id))];
-    const products = await prisma.product.findMany({ where: { id: { in: ids } } });
+    const products = await prisma.product.findMany({ where: { isactive: true, id: { in: ids } } });
 
     if (products.length !== ids.length) {
       return Response.json({ error: "One or more products are unavailable." }, { status: 400 });
@@ -90,7 +93,7 @@ export async function POST(request: Request) {
       shippingDetails,
     });
   } catch (error) {
-    console.error("Checkout quote error:", error);
+    console.error("Checkout quote error:");
     return Response.json({ error: "Unable to calculate checkout." }, { status: 500 });
   }
 }

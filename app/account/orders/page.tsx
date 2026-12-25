@@ -1,5 +1,6 @@
 "use client";
 
+import ProductPhoto from "@/app/ui/product-photo";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -62,7 +63,7 @@ export default function OrdersPage() {
                 <div className="mt-5! space-y-4">
                   {order.orderitem.map(item => (
                     <div key={item.id} className="flex gap-4 border-t border-black/10 pt-4! mt-4!">
-                      <img src={item.product.image1} alt={item.product.name} className="w-20 h-20 rounded-[14px] object-cover" />
+                      <ProductPhoto sizes="80px" src={item.product.image1} alt={item.product.name} className="w-20 h-20 rounded-[14px] object-cover" />
 
                       <div>
                         <p className="font-medium">{item.product.name}</p>

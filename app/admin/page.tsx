@@ -1,3 +1,4 @@
+import { canManageShop } from "@/app/lib/admin-access";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -12,6 +13,7 @@ export default async function AdminPage() {
     redirect("/login");
   }
 
+  if (session.user.role === "admin" && !canManageShop(session.user)) redirect("/account/security");
   if (session.user.role !== "admin") {
     redirect("/account");
   }
@@ -22,6 +24,7 @@ export default async function AdminPage() {
         ADMIN
       </p>
 
+      <Link href="/account/security" className="underline">Account security</Link>
       <h1 className="font-serif text-4xl mt-3!">Dashboard</h1>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mt-8! m-0!">

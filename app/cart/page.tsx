@@ -1,5 +1,6 @@
 "use client";
 
+import ProductPhoto from "@/app/ui/product-photo";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Lock } from "lucide-react";
@@ -87,7 +88,7 @@ export default function CartPage() {
                 <div key={`${item.id}-${index}`} className="py-5! sm:py-6! border-b border-black/10 last:border-b-0">
                   <div className="md:hidden">
                     <div className="grid grid-cols-[90px_1fr] gap-4 items-start">
-                      <img src={item.image} alt={item.name} className="h-[90px] w-[90px] rounded-[16px] object-cover" />
+                      <ProductPhoto sizes="90px" src={item.image} alt={item.name} className="h-[90px] w-[90px] rounded-[16px] object-cover" />
 
                       <div className="min-w-0">
                         <h2 className="font-serif text-xl leading-tight">{item.name}</h2>
@@ -123,7 +124,7 @@ export default function CartPage() {
                   </div>
 
                   <div className="hidden md:grid md:grid-cols-[130px_1fr_auto] gap-6">
-                    <img src={item.image} alt={item.name} className="h-[130px] w-[130px] rounded-[18px] object-cover" />
+                    <ProductPhoto sizes="130px" src={item.image} alt={item.name} className="h-[130px] w-[130px] rounded-[18px] object-cover" />
 
                     <div className="min-w-0">
                       <h2 className="font-serif text-2xl">{item.name}</h2>

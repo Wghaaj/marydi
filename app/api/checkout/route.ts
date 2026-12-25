@@ -1,3 +1,4 @@
+import { guardForm } from "@/app/lib/request-guard";
 import Stripe from "stripe";
 import prisma from "@/app/lib/prisma";
 import { auth } from "@/app/lib/auth";
@@ -23,6 +24,8 @@ function normalisePostcode(value: string) {
 }
 
 export async function POST(request: Request) {
+  const blocked = guardForm(request, "checkout");
+  if (blocked) return blocked;
   let orderId: number | null = null;
   let stripeSessionId: string | null = null;
 
@@ -57,8 +60,8 @@ export async function POST(request: Request) {
     const occasion = String(body.occasion || "").trim();
     const giftRecipientName = String(body.giftRecipientName || "").trim();
 
-    if (!Array.isArray(items) || items.length === 0) {
-      return Response.json({ error: "Your cart is empty." }, { status: 400 });
+    if (!Array.isArray(items) || items.length === 0 || items.length > 99) {
+      return Response.json({ error: "Please include between 1 and 99 items." }, { status: 400 });
     }
 
     if (!["DELIVERY", "PICKUP"].includes(fulfilmentMethod)) {
@@ -100,13 +103,15 @@ export async function POST(request: Request) {
     }
 
     const invalidItem = items.some(item =>
-      !Number.isInteger(item.id) ||
+      !item || !Number.isInteger(item.id) || item.id < 1 || item.id > 2147483647 ||
       !Number.isInteger(item.quantity) ||
       item.quantity < 1 ||
       item.quantity > 99 ||
       !Array.isArray(item.colors) ||
       item.colors.length > 3 ||
-      typeof item.scent !== "string"
+      item.colors.some(c => typeof c !== "string" || c.length > 50) ||
+      (item.comment != null && (typeof item.comment !== "string" || item.comment.length > 1000)) ||
+      typeof item.scent !== "string" || item.scent.length > 50
     );
 
     if (invalidItem) {
@@ -116,7 +121,7 @@ export async function POST(request: Request) {
     const productIds = [...new Set(items.map(item => item.id))];
 
     const products = await prisma.product.findMany({
-      where: { id: { in: productIds } },
+      where: { isactive: true, id: { in: productIds } },
     });
 
     if (products.length !== productIds.length) {
@@ -306,16 +311,17 @@ export async function POST(request: Request) {
     });
 
     return Response.json({
+      orderId: order.id,
       url: stripeSession.url,
     });
   } catch (error) {
-    console.error("Secure checkout error:", error);
+    console.error("Secure checkout error:");
 
     if (stripeSessionId) {
       try {
         await stripe.checkout.sessions.expire(stripeSessionId);
       } catch (expireError) {
-        console.error("Unable to expire Stripe session:", expireError);
+        console.error("Unable to expire Stripe session:");
       }
     }
 
@@ -329,7 +335,7 @@ export async function POST(request: Request) {
           },
         });
       } catch (databaseError) {
-        console.error("Unable to cancel failed order:", databaseError);
+        console.error("Unable to cancel failed order:");
       }
     }
 

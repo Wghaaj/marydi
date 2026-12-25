@@ -12,7 +12,7 @@ type ProductsPageProps = {
 
 export default async function ProductsPage({ searchParams }: ProductsPageProps) {
   const params = await searchParams;
-  const requestedPage = Number(params.page) || 1;
+  const requestedPage = Math.floor(Number(params.page)) || 1;
 
   const totalProducts = await prisma.product.count({
     where: {
@@ -28,12 +28,14 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       isactive: true,
     },
     orderBy: { id: "asc" },
+    select: { id: true, name: true, description: true, price: true, image1: true, image2: true },
     skip: (currentPage - 1) * PRODUCTS_PER_PAGE,
     take: PRODUCTS_PER_PAGE,
   });
 
   const products = dbProducts.map(product => ({
     ...product,
+    description: product.description.slice(0, 101),
     price: Number(product.price),
   }));
 
@@ -61,8 +63,8 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
 
         <section className="mt-12 md:mt-16">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-10">
-            {products.map(product => (
-              <ProductCard key={product.id} product={product} />
+            {products.map((product, index) => (
+              <ProductCard index={index} key={product.id} product={product} />
             ))}
           </div>
         </section>

@@ -1,3 +1,4 @@
+import ProductPhoto from "@/app/ui/product-photo";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
@@ -57,7 +58,7 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
           {order.orderitem.map(item => (
             <div key={item.id} className="w-full max-w-[430px] rounded-[24px] border border-black/10 p-5">
                 <div className="flex gap-4 items-start">
-                    <img src={item.product.image1} alt={item.product.name} className="w-24 h-24 shrink-0 rounded-[16px] object-cover" />
+                    <ProductPhoto sizes="96px" src={item.product.image1} alt={item.product.name} className="w-24 h-24 shrink-0 rounded-[16px] object-cover" />
                     <h2 className="font-serif text-xl leading-tight">{item.product.name}</h2>
                 </div>
 

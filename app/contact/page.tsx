@@ -42,7 +42,7 @@ export default function ContactPage() {
 
   if (success) {
     return (
-      <div className="max-w-[600px]">
+      <div className="max-w-[600px] mx-12!">
         <p className="text-xs tracking-[0.2em] font-semibold text-[#914c68]">CONTACT US</p>
         <h1 className="font-serif text-5xl mt-3!">Message Sent</h1>
         <p className="text-sm text-black/50 mt-4!">Thank you for contacting us. Your message has been sent successfully and we'll get back to you as soon as possible.</p>

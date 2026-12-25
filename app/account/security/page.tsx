@@ -1,5 +1,6 @@
 "use client";
 
+import TwoFactorSettings from "./two-factor-settings";
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { authClient } from "@/app/lib/auth-client";
@@ -22,8 +23,8 @@ export default function SecurityPage() {
       return;
     }
 
-    if (newPassword.length < 8) {
-      setError("Password must be at least 8 characters.");
+    if (newPassword.length < 12) {
+      setError("Password must be at least 12 characters.");
       return;
     }
 
@@ -67,13 +68,13 @@ export default function SecurityPage() {
 
         <div className="mt-5!">
           <label className="text-sm font-medium">New password</label>
-          <input required type="password" minLength={8} value={newPassword} onChange={e => setNewPassword(e.target.value)} autoComplete="new-password"
+          <input required type="password" minLength={12} value={newPassword} onChange={e => setNewPassword(e.target.value)} autoComplete="new-password"
             className="w-full h-[52px] mt-2! rounded-[16px] border border-black/15 px-4 outline-none focus:border-[#914c68]" />
         </div>
 
         <div className="mt-5!">
           <label className="text-sm font-medium">Confirm new password</label>
-          <input required type="password" minLength={8} value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} autoComplete="new-password"
+          <input required type="password" minLength={12} value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} autoComplete="new-password"
             className="w-full h-[52px] mt-2! rounded-[16px] border border-black/15 px-4 outline-none focus:border-[#914c68]" />
         </div>
 
@@ -84,6 +85,7 @@ export default function SecurityPage() {
           {loading ? "CHANGING..." : "CHANGE PASSWORD"}
         </button>
       </form>
+      <TwoFactorSettings />
     </div>
   );
 }

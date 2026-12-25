@@ -17,6 +17,8 @@ model Customer {
   id            Int             @id @default(autoincrement())
   name          String
   email         String          @unique
+  twoFactorEnabled Boolean @default(false)
+  twoFactor TwoFactor?
   emailVerified Boolean         @default(false)
   image         String?
   createdAt     DateTime        @default(now())
@@ -182,4 +184,15 @@ model CustomerAddress {
   customer     Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
 
   @@index([customerId])
+}
+
+model TwoFactor {
+  id                      Int       @id @default(autoincrement())
+  userId                  Int       @unique
+  customer                Customer  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  secret                  String
+  backupCodes             String
+  verified                Boolean   @default(false)
+  failedVerificationCount Int       @default(0)
+  lockedUntil             DateTime?
 }

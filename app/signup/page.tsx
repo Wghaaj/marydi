@@ -54,7 +54,7 @@ export default function SignUpPage() {
           <input type="tel" value={phone} onChange={e => setPhone(e.target.value.replace(/[^\d+]/g, ""))} pattern="^\+[1-9][0-9]{7,14}$" placeholder="+44xxxxxxxxxx" title="Enter your phone number with country code, for example +44xxxxxxxxxx" autoComplete="tel"
             className="w-full h-[52px] rounded-[16px] mb-4! border border-black/15 bg-transparent px-4! outline-none focus:border-[#914c68]" />
 
-          <input required type="password" minLength={8} value={password} onChange={e => setPassword(e.target.value)} placeholder="Password — minimum 8 characters" className="w-full h-[52px] mb-4! rounded-[16px] border border-black/15 bg-transparent px-4! outline-none focus:border-[#914c68]" />
+          <input required type="password" minLength={12} value={password} onChange={e => setPassword(e.target.value)} placeholder="Password — minimum 12 characters" className="w-full h-[52px] mb-4! rounded-[16px] border border-black/15 bg-transparent px-4! outline-none focus:border-[#914c68]" />
 
           {error && <p className="text-sm text-red-600">{error}</p>}
 

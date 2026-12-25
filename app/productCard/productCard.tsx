@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import ProductPhoto from "@/app/ui/product-photo";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -11,23 +11,16 @@ type Product = {
   price: number;
   image1: string;
   image2: string | null;
-  image3: string | null;
-  image4: string | null;
-  waxtype: string | null;
-  width: string | null;
-  height: string | null;
-  weightgrams: number | null;
-  isactive: boolean;
 };
 
-export default function ProductCard({ product }: { product: Product }) {
+export default function ProductCard({ product, index }: { product: Product; index: number }) {
   const [image, setImage] = useState(product.image1);
 
   return (
     <article className="w-full">
       <Link href={`/products/${product.id}`}>
         <div className="max-w-[20rem] rounded-[18px] overflow-hidden">
-          <img src={image} alt={product.name} onMouseEnter={() => product.image2 && setImage(product.image2)} onMouseLeave={() => setImage(product.image1)} 
+          <ProductPhoto sizes="320px" loading={index < 3 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} src={image} alt={product.name} onMouseEnter={() => product.image2 && setImage(product.image2)} onMouseLeave={() => setImage(product.image1)}
           className="w-full h-full object-cover transition duration-300 hover:scale-[1.02]"/>
         </div>
       </Link>

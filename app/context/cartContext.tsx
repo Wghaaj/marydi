@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useContext, useEffect, useState } from "react"
+import { createContext, useContext, useCallback, useEffect, useState } from "react"
 
 type CartItem = {
   id: number
@@ -15,6 +15,7 @@ type CartItem = {
 
 type CartContextType = {
     cart: CartItem[]
+    clearCart: () => void
     addToCart: (item: CartItem) => void
     removeFromCart: (index: number) => void
     increaseQuantity: (index: number) => void
@@ -27,16 +28,36 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const [cart, setCart] = useState<CartItem[]>([])
 
-  // load cart
-  useEffect(() => {
-      const stored = JSON.parse(localStorage.getItem("cart") || "[]")
-      setCart(stored)
+  const [loaded, setLoaded] = useState(false)
+
+  const clearCart = useCallback(() => {
+    localStorage.removeItem("cart")
+    localStorage.removeItem("marydi:pending-checkout")
+    setCart([])
   }, [])
 
-  // save cart
   useEffect(() => {
-      localStorage.setItem("cart", JSON.stringify(cart))
-  }, [cart])
+    function loadCart() {
+      setCart(JSON.parse(localStorage.getItem("cart") || "[]"))
+    }
+    function syncCart(event: StorageEvent) {
+      if (event.key === "cart") loadCart()
+    }
+    loadCart()
+    setLoaded(true)
+    window.addEventListener("storage", syncCart)
+    window.addEventListener("pageshow", loadCart)
+    return () => {
+      window.removeEventListener("storage", syncCart)
+      window.removeEventListener("pageshow", loadCart)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!loaded) return
+    if (cart.length) localStorage.setItem("cart", JSON.stringify(cart))
+    else localStorage.removeItem("cart")
+  }, [cart, loaded])
 
   function addToCart(item: CartItem) {
       setCart(prev => [...prev, item])
@@ -61,7 +82,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }
 
     return (
-      <CartContext.Provider value={{ cart, addToCart, removeFromCart, increaseQuantity, decreaseQuantity }}>
+      <CartContext.Provider value={{ cart, clearCart, addToCart, removeFromCart, increaseQuantity, decreaseQuantity }}>
         {children}
       </CartContext.Provider>
     )

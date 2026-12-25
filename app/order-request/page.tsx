@@ -1,12 +1,13 @@
 "use client";
 
+import ProductPhoto from "@/app/ui/product-photo";
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { Mail, Phone } from "lucide-react";
 import { useCart } from "@/app/context/cartContext";
 
 export default function OrderRequestPage() {
-  const { cart } = useCart();
+  const { cart, clearCart } = useCart();
 
   const [prices, setPrices] = useState<Record<number, number>>({});
   const [subtotal, setSubtotal] = useState(0);
@@ -88,6 +89,7 @@ export default function OrderRequestPage() {
       if (!response.ok) throw new Error(data.error || "Unable to send request.");
 
       setSent(true);
+      clearCart();
     } catch (error) {
       setError(error instanceof Error ? error.message : "Unable to send request.");
     } finally {
@@ -95,7 +97,7 @@ export default function OrderRequestPage() {
     }
   }
 
-  if (cart.length === 0) {
+  if (!sent && cart.length === 0) {
     return (
       <main className="px-5! py-20! text-center">
         <h1 className="font-serif text-5xl">Your cart is empty</h1>
@@ -111,7 +113,7 @@ export default function OrderRequestPage() {
           <p className="text-xs tracking-[0.2em] font-semibold text-[#914c68]">REQUEST SENT</p>
           <h1 className="font-serif text-5xl mt-4">We'll be in touch</h1>
           <p className="text-black/50 leading-7 mt-5">Your order request has been sent successfully. No payment has been taken. We'll contact you using the details you provided.</p>
-          <Link href="/cart" className="inline-flex mt-8! h-[50px] px-8! items-center justify-center rounded-full border border-[#683c51] text-[#683c51]">BACK TO CART</Link>
+          <Link href="/products" className="inline-flex mt-8! h-[50px] px-8! items-center justify-center rounded-full border border-[#683c51] text-[#683c51]">CONTINUE SHOPPING</Link>
         </div>
       </main>
     );
@@ -189,7 +191,7 @@ export default function OrderRequestPage() {
 
                 return (
                   <div key={`${item.id}-${index}`} className="flex gap-4 border-b border-black/10 pb-5 last:border-0">
-                    <img src={item.image} alt={item.name} className="w-[72px] h-[72px] rounded-[14px] object-cover" />
+                    <ProductPhoto sizes="72px" src={item.image} alt={item.name} className="w-[72px] h-[72px] rounded-[14px] object-cover" />
 
                     <div className="min-w-0 flex-1">
                       <h3 className="font-serif text-lg leading-tight">{item.name}</h3>

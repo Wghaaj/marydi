@@ -1,3 +1,4 @@
+import { canManageShop } from "@/app/lib/admin-access";
 import { headers } from "next/headers";
 import { redirect, notFound } from "next/navigation";
 import { auth } from "@/app/lib/auth";
@@ -14,6 +15,7 @@ export default async function EditProductPage({
   });
 
   if (!session) redirect("/login");
+  if (session.user.role === "admin" && !canManageShop(session.user)) redirect("/account/security");
   if (session.user.role !== "admin") redirect("/account");
 
   const { id } = await params;

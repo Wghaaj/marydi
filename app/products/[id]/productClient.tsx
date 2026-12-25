@@ -1,5 +1,6 @@
 "use client";
 
+import ProductPhoto from "@/app/ui/product-photo";
 import { useMemo, useState } from "react";
 import { Gift, Heart, Leaf, Sparkles } from "lucide-react";
 import { useCart } from "@/app/context/cartContext";
@@ -27,7 +28,7 @@ type Props = {
   product: Product;
   colourOptions: Option[];
   scentOptions: Option[];
-  relatedProducts: Product[];
+  relatedProducts: Pick<Product, "id" | "name" | "image1" | "price">[];
 };
 
 const preferredColours = ["Pink", "White", "Beige", "Red", "Green"];
@@ -145,7 +146,7 @@ export default function ProductClient({ product, colourOptions, scentOptions, re
 
   return (
     <main className="text-[#2d2724]">
-      <div className="max-w-[1180px] mx-auto px-5 md:px-8 py-8 md:py-12">
+      <div className="max-w-[1180px] mx-auto px-5 md:px-8">
 
         <div className="!m-0 text-xs md:text-sm mb-[15px]! text-black/45 mb-7">
           <span>Home </span><span className="mx-2"> ›</span><span> Products </span><span className="mx-2">› </span><span>{product.name}</span>
@@ -155,13 +156,13 @@ export default function ProductClient({ product, colourOptions, scentOptions, re
 
           <div className="!m-0 min-w-0">
             <div className="!m-0 rounded-[22px] overflow-hidden bg-[#ead0d3]">
-              <img src={mainImage} alt={product.name} className="w-full aspect-[4/5] md:aspect-square object-cover" />
+              <ProductPhoto sizes="(max-width: 768px) 100vw, 560px" loading="eager" fetchPriority="high" src={mainImage} alt={product.name} className="w-full aspect-[4/5] md:aspect-square object-cover" />
             </div>
 
             <div className="!m-0 grid grid-cols-4 gap-3 mt-3!">
               {images.map(image => (
                 <button type="button" key={image} onClick={() => setMainImage(image)} className={`!m-0 !p-0 !w-full overflow-hidden rounded-xl border-2 ${mainImage === image ? "border-[#9d5877]" : "border-transparent"}`}>
-                  <img src={image} alt={product.name} className="w-full aspect-square object-cover" />
+                  <ProductPhoto sizes="132px" src={image} alt={product.name} className="w-full aspect-square object-cover" />
                 </button>
               ))}
             </div>
@@ -195,8 +196,8 @@ export default function ProductClient({ product, colourOptions, scentOptions, re
               </div>
 
               {showOtherColours && (
-                <div className="!m-0 mt-4 p-4 md:p-5 bg-white/65 rounded-[22px] border border-black/10">
-                  <p className="!m-0 text-xs font-bold tracking-[0.14em] mb-4">MORE COLOURS</p>
+                <div className="!m-0 mt-4 p-4 md:p-5 bg-white/65 rounded-[22px] border border-black/10 mt-5!">
+                  <p className="!m-0 text-xs font-bold tracking-[0.14em] mb-4!">MORE COLOURS</p>
 
                   <div className="!m-0 grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {otherColours.map(colour => (
@@ -312,7 +313,7 @@ export default function ProductClient({ product, colourOptions, scentOptions, re
               {relatedProducts.map(item => (
                 <a href={`/products/${item.id}`} key={item.id} className="!m-0 group min-w-0">
                   <div className="!m-0 overflow-hidden rounded-2xl bg-[#ead0d3]">
-                    <img src={item.image1} alt={item.name} className="w-full aspect-square object-cover group-hover:scale-[1.03] transition" />
+                    <ProductPhoto sizes="(max-width: 640px) 45vw, 260px" src={item.image1} alt={item.name} className="w-full aspect-square object-cover group-hover:scale-[1.03] transition" />
                   </div>
 
                   <p className="!m-0 font-serif mt-3">{item.name}</p>

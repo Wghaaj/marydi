@@ -22,8 +22,7 @@ const faqs = [
 
 export default function GuidePage() {
   return (
-    <main>
-      <div className="max-w-[1180px] mx-auto px-5 sm:px-8 lg:px-10 py-12 md:py-16 lg:py-20">
+      <div className="max-w-[1180px] mx-auto px-5 sm:px-8 lg:px-10">
 
         <section className="text-center max-w-[620px] mx-auto">
           <p className="text-[10px] font-semibold tracking-[0.22em] uppercase text-strange-pink">Candle Care</p>
@@ -101,6 +100,5 @@ export default function GuidePage() {
         </section>
 
       </div>
-    </main>
   );
 }

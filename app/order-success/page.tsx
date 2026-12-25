@@ -1,3 +1,4 @@
+import ClearPaidCart from "./clear-paid-cart";
 import Link from "next/link";
 import Stripe from "stripe";
 import { confirmPayment } from "@/app/lib/confirm-payment";
@@ -11,7 +12,7 @@ export default async function OrderSuccessPage({ searchParams }: { searchParams:
 
   if (!session_id) {
     return (
-      <div className="max-w-[600px]">
+      <div className="max-w-[600px] mx-12!">
         <h1 className="font-serif text-4xl">Payment not verified</h1>
         <p className="text-black/50 mt-3!">We could not verify a completed payment.</p>
         <Link href="/checkout" className="inline-flex mt-6! rounded-full bg-[#683c51] px-8 py-4 text-sm font-semibold text-white">RETURN TO CHECKOUT</Link>
@@ -24,7 +25,7 @@ export default async function OrderSuccessPage({ searchParams }: { searchParams:
 
     if (stripeSession.payment_status !== "paid") {
       return (
-        <div className="max-w-[600px]">
+        <div className="max-w-[600px] mx-12!">
           <h1 className="font-serif text-4xl">Payment not confirmed</h1>
           <p className="text-black/50 mt-3!">Your payment has not been confirmed. No order will be processed until Stripe confirms payment.</p>
           <Link href="/checkout" className="inline-flex mt-6! rounded-full bg-[#683c51] px-8 py-4 text-sm font-semibold text-white">RETURN TO CHECKOUT</Link>
@@ -35,7 +36,8 @@ export default async function OrderSuccessPage({ searchParams }: { searchParams:
     const order = await confirmPayment(stripeSession);
 
     return (
-      <div className="max-w-[650px]">
+      <div className="max-w-[650px] mx-12!">
+        <ClearPaidCart orderId={order.id} />
         <p className="text-xs tracking-[0.2em] font-semibold text-[#914c68]">ORDER CONFIRMED</p>
         <h1 className="font-serif text-5xl mt-3!">Thank You ♡</h1>
 
@@ -67,7 +69,7 @@ export default async function OrderSuccessPage({ searchParams }: { searchParams:
       </div>
     );
   } catch (error) {
-    console.error("Order success verification error:", error);
+    console.error("Order success verification error:");
 
     return (
       <div className="max-w-[600px]">

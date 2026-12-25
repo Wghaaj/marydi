@@ -29,4 +29,14 @@ node_modules
 .windsurf
 
 
-.sql
+*.sql
+*.sql.gz
+*.dump
+.env.*
+!.env.example
+.vercel/
+*.tsbuildinfo
+
+!prisma/changes/enable-two-factor.sql
+.vercel
+.env*

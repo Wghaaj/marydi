@@ -1,3 +1,4 @@
+import { canManageShop } from "@/app/lib/admin-access";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -16,6 +17,7 @@ export default async function AdminLayout({
     redirect("/login");
   }
 
+  if (session.user.role === "admin" && !canManageShop(session.user)) redirect("/account/security");
   if (session.user.role !== "admin") {
     redirect("/account");
   }

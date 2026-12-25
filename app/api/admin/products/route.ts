@@ -1,3 +1,4 @@
+import { canManageShop } from "@/app/lib/admin-access";
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 
@@ -50,7 +51,7 @@ export async function POST(request: Request) {
     headers: await headers(),
   });
 
-  if (!session || session.user.role !== "admin") {
+  if (!canManageShop(session?.user)) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 403 });
   }
 
@@ -115,14 +116,11 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch (error) {
-    console.error("Create product error:", error);
+    console.error("Create product error:");
 
     return NextResponse.json(
       {
-        error:
-          error instanceof Error
-            ? error.message
-            : "Could not create product.",
+        error: "Could not create product.",
       },
       { status: 500 }
     );

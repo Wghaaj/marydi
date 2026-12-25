@@ -12,16 +12,18 @@ export async function GET(request: Request) {
     paymentstatus: "PAID",
   },
     orderBy: { id: "desc" },
-    include: {
+    select: {
+      id: true, total: true, status: true,
       orderitem: {
-        include: {
-          product: true,
-          scent: true,
-          orderitemcolour: { include: { colour: true } },
+        select: {
+          id: true, quantity: true,
+          product: { select: { name: true, image1: true } },
+          scent: { select: { name: true } },
+          orderitemcolour: { select: { colour: { select: { name: true } } } },
         },
       },
     },
   });
 
-  return Response.json(orders);
+  return Response.json(orders, { headers: { "Cache-Control": "private, no-store" } });
 }
