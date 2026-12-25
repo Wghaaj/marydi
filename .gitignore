@@ -28,6 +28,7 @@ node_modules
 .claude
 .windsurf
 
+/tests
 
 *.sql
 *.sql.gz
@@ -40,3 +41,6 @@ node_modules
 !prisma/changes/enable-two-factor.sql
 .vercel
 .env*
+
+/scripts
+check-marydi-role.cjs
